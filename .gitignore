@@ -12,6 +12,7 @@
 .claude/skills/*
 !.claude/skills/release-guru
 !.claude/skills/cupgrade
+!.claude/skills/cskill-create
 .agents/*
 CLAUDE.md
 AGENTS.md
