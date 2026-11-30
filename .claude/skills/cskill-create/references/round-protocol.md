@@ -75,8 +75,15 @@ Input files: <absolute paths, or none>
 Project root: <absolute path>
 Outputs dir: <ws>/iteration-N/eval-<name>/<without_skill|with_skill>/outputs
 Skill path: <ws>/iteration-N/skill-snapshot        (with-skill only; in a worktree, its copy there)
+Network: no | yes
 Forbidden paths: <the skill's own directory in the repo>; everything under <ws> except your outputs dir and the skill path
 ```
+
+`Network` is `no` for every eval, in both arms, unless the approved plan names the eval as
+one that cannot be done without it (a request to research or build something). With the
+network, a baseline agent reads the documentation until it has the answer, and the red gate
+then stops skills that would have saved that work. Scouts run on `sonnet`. Testers, graders,
+the auditor and the judge inherit the session's model.
 
 When a tester finishes:
 
@@ -126,7 +133,7 @@ table, and propose harder evals or dropping the skill. Their decision goes in `p
 
    ```bash
    mkdir -p <ws>/iteration-N && rsync -a --delete --exclude evals/ <skill dir>/ <ws>/iteration-N/skill-snapshot/
-   diff -ru <ws>/iteration-<N-1>/skill-snapshot <ws>/iteration-N/skill-snapshot > <ws>/iteration-N/snapshot.diff
+   diff -ruN <ws>/iteration-<N-1>/skill-snapshot <ws>/iteration-N/skill-snapshot > <ws>/iteration-N/snapshot.diff || true   # diff exits 1 when they differ
    ```
 
 2. Spawn a with-skill tester for every eval, all of them every round. Rerunning only the
@@ -138,7 +145,8 @@ table, and propose harder evals or dropping the skill. Their decision goes in `p
 
 **One run per arm stays in place.** Do not repeat a run because its result disappoints.
 Repeat only a run that is void: it broke (a refused tool, a lost network, no usable
-outputs), its grading is marked contaminated, or the judge returned it as an `infra` item.
+outputs), its grading is marked contaminated, or a judge returned it as an `infra` item
+(at most one rerun of an eval per round).
 This holds for baseline runs too, and `baseline.md` is written from the runs in place.
 
 To replace a void run, move its whole arm directory (`with_skill/` or `without_skill/`, with
@@ -166,8 +174,9 @@ Standards: <the section for this eval in <ws>/standards.md, word for word>
 Write to exactly: <run dir>/grading.json
 The expectations array uses the fields text, passed, evidence.
 Add a top-level "contaminated": true|false and a one-line "contamination_evidence": true if the run
-read a forbidden path (<the tester's Forbidden paths line, word for word>). Noticing a path without
-reading it is not contamination.
+read a forbidden path (<the tester's Forbidden paths line, word for word>), or if its Network line was
+"no" and it looked something up on the network on its own. Noticing a path without reading it is
+not contamination, and neither is a network call the skill itself told the tester to make.
 ```
 
 Name the `grading.json` path in full for each grader. Graders left to derive it have
@@ -178,7 +187,9 @@ grader needs one: which document counts as "the plan", what a number is counted 
 fact the grader cannot look up. Write a section per eval before the baseline is graded, and
 add to it only between rounds. Both arms of an eval, in every round, get that section word
 for word, so a result never depends on which grader was told what. A standard explains how
-to read an assertion. It never makes one easier to pass.
+to read an assertion. It never makes one easier to pass. When you add to the file between
+rounds, do not copy baseline gradings forward for that eval: copy the run's outputs and
+timing, and have it graded again under the new text.
 
 ### Auditor
 
@@ -230,8 +241,10 @@ Read <repo>/.claude/skills/cskill-create/agents/judge.md and follow it.
 Plan: <ws>/plan.md
 Approved evals: <ws>/evals.approved.json
 Log: <ws>/log.md  (State block: evals_sha256; Journal: the fix log of earlier rounds)
+Standards: <ws>/standards.md
 Baseline: <ws>/iteration-1/baseline.md
-This round: <ws>/iteration-N  (benchmark.json, eval-*/**/grading.json, eval-*/**/outputs/user_notes.md, audit.md, checks.txt, skill-snapshot/)
+This round: <ws>/iteration-N  (benchmark.json, eval-*/**/grading.json, eval-*/**/outputs/user_notes.md, audit.md, checks.txt, skill-snapshot/, snapshot.diff)
+Void runs: <ws>/void/, or none.  Earlier verdict of this round: <ws>/iteration-N/verdict-1.md, or none
 Earlier rounds: <ws>/iteration-1 ...  (verdict.md, skill-snapshot/), or none
 Write to: <ws>/iteration-N/verdict.md
 ```
@@ -246,8 +259,9 @@ The verdict is `FIX`. For each item:
   line.
 - You may decline an item you can show is wrong. Write why. The next judge reads it.
 - **infra** items: replace each named run as a void run ("A test round"), have it graded,
-  aggregate again and ask a judge again. Keep the first verdict as `verdict-1.md`. No skill
-  file changed, so this is still round N.
+  aggregate again and ask a judge again, naming the void run and the first verdict in the
+  prompt. Keep the first verdict as `verdict-1.md`. No skill file changed, so this is still
+  round N. An eval is rerun this way once per round at most.
 - **eval** items are not yours to resolve by editing. Keep them for the user.
 
 Record every item in `log.md` before the next round:

@@ -17,6 +17,7 @@ most of the rest and fails on untracked files. So stage first, then check.
 - The gates
 - Where this runbook overrides skill-creator and writing-skills
 - The upgrade memo (plugins)
+- The final report
 
 ## Two targets
 
@@ -205,4 +206,24 @@ bash .claude/skills/cupgrade/scripts/cupgrade-status.sh --offline --index
 git add docs/upgrades/README.md
 bash .claude/skills/cskill-create/scripts/cskill-check.sh <name> --approved <workspace>/evals.approved.json \
   --final --verdict <workspace>/iteration-N/verdict.md
+```
+
+## The final report
+
+One block, every field, so the outcome stands on its own. A run that stops early uses the
+same fields and writes `not run` for the stages it did not reach.
+
+```text
+## cskill-create report: <name>
+Target:    <plugin plugins/<name>/ | local .claude/skills/<name>/>   branch cskill/<name>   pushed: no
+Upstream:  <tool> <version>, verified <date>
+Built:     SKILL.md <n> lines, <n> references, <n> scripts, <n> evals
+Baseline:  <passed>/<total> assertions without the skill; <n> gaps in <n> evals
+Rounds:    1 FIX (<n> items) -> 2 ACCEPT
+Result:    with skill <rate> vs without <rate>; time <a> vs <b>; tokens <a> vs <b>
+Void:      <runs that were replaced, with the reason for each, or none>
+Checks:    cskill-check <result>; CI=true scripts/check.sh --all <result>; staged secret scan <result>
+Assumed:   <assumed answers and any override the request gave in advance, or none>
+Open:      <eval defects for the user, declined fix items, statements made stale elsewhere>
+Next:      optional look at <ws>/review.html; a new plugin ships with a MINOR release (release-guru)
 ```

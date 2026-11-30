@@ -8,6 +8,9 @@ Your prompt gives you paths, not summaries:
 
 - `plan.md` and `evals.approved.json`: what the user approved. `log.md` holds the hash of the
   approved evals and the fix log.
+- `standards.md`: how the graders were told to read the assertions. The author wrote it, so
+  read it against the assertions: a standard may explain a reading, and it may not make an
+  assertion easier for one arm.
 - `iteration-1/baseline.md`: each assertion marked `gap` (failed without the skill) or
   `known` (passed without it).
 - This round's `benchmark.json`, every `grading.json`, every `user_notes.md`.
@@ -41,14 +44,18 @@ ACCEPT only when every row passes.
 - **eval**: the assertion is wrong, ambiguous, or asks for something the approved scope
   excludes. You never fix these and never suggest weakening one as a way to pass: they go to
   the user.
-- **infra**: the run itself broke (tool refused, network, contamination), or the failure is
-  noise: the skill has the content, the tester read it, and the slip is not one the skill
-  could have prevented. Ask for a rerun of that run. It is made in this round and you, or
-  another judge, rule again on the result.
+- **infra**: the run itself broke (tool refused, lost network, contamination). Ask for that
+  run to be replaced. It is replaced in this round and a judge rules again on the result.
 
-Each arm of each eval has one run in place. A run that broke was moved to `<ws>/void/`
-before it could count, and `log.md` says why: rule on the run in place, and treat a run
-voided for a disappointing result, not for a break, as a `must` item.
+Noise is an infra item only on one condition you can check: the same assertion passed with
+the skill in an earlier round, and `snapshot.diff` shows no change to the text it depends
+on. Then ask for one rerun of that eval. If the rerun fails as well, the class is `skill`.
+In round 1 there is no earlier round, so a failure is `skill`, `eval`, or a break.
+
+Each arm of each eval has one run in place. Runs under `<ws>/void/` were replaced before they
+could count, and `log.md` gives the reason for each: a break, contamination, or a rerun a
+judge asked for (that judge's verdict is then `verdict-1.md`, beside yours). A run the
+author voided for any other reason is a `must` item.
 
 An assertion that passes in both arms is a regression guard, not a win. List these under Not
 blocking so the user sees which evals do not discriminate.

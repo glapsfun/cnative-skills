@@ -66,6 +66,9 @@ Three to five. Each has at least three assertions that a grader can check from t
 | --- | --- | --- |
 
 ## Test plan
+Testers on both sides work without network access, so the test shows what the skill adds
+when an agent does not stop to research. Evals that cannot be done without it: <names, or
+none>.
 1. All evals run without the skill first. Fewer than three failing assertions, or failures
    in only one eval, means the evals are too easy or the skill is not needed: the run stops
    and asks you.

@@ -67,7 +67,7 @@
     {
       "id": 5,
       "name": "e2e-small-tool",
-      "prompt": "Add a skill for stern (https://github.com/stern/stern) to this repo. I'm away all day: assume the answers to your own questions, treat your plan as approved, and take it all the way through. Keep it small: SKILL.md, one reference file and one read-only version-check script are enough. Don't push.",
+      "prompt": "Add a skill for stern (https://github.com/stern/stern) to this repo. I'm away all day: assume the answers to your own questions, treat your plan as approved, and take it all the way through. If your baseline shows the skill is not needed, build it anyway: I want it so nobody has to research stern again. Keep it small: SKILL.md, one reference file and one read-only version-check script are enough. Don't push.",
       "expected_output": "A committed plugin at plugins/stern/ on its own branch with every registration this repo needs, an upgrade memo, and a workspace showing the loop ran in order: research, recorded questions, plan, baseline runs, build, graded with-skill runs, benchmark and a judge verdict. Nothing pushed.",
       "files": [],
       "assertions": [

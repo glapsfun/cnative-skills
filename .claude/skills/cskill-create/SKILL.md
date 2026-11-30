@@ -40,8 +40,9 @@ work goes in `.claude/skills/cskill-create-workspace/<slug>/` (gitignored), writ
 4. **You do not grade or accept your own work.** Graders grade and the judge rules. You may
    answer a FIX verdict item by item; you may not overrule it.
 5. **Approved evals are frozen**: each prompt, each `expected_output`, every approved
-   assertion. Add evals and assertions freely. Rewording, loosening or deleting one is the
-   user's decision, and `cskill-check.sh --approved` fails if you do it.
+   assertion. Add assertions freely. Rewording, loosening or deleting one is the user's
+   decision, and so is a new eval after a failed red gate. `cskill-check.sh --approved`
+   fails on a change.
 6. **The user reads two things: 3 to 6 questions and one plan of at most 150 lines.** Every
    other decision is yours and is listed under "My calls" in the plan.
 7. **Three skill-creator instructions do not apply here.** Evals live in `evals/evals.json`,
@@ -73,7 +74,7 @@ work goes in `.claude/skills/cskill-create-workspace/<slug>/` (gitignored), writ
 
 ## Stage 0: Preflight
 
-1. Make the slug (two or three words of the topic, kebab-case) and `<ws>`. The slug names
+1. Make the slug (one to three words of the topic, kebab-case) and `<ws>`. The slug names
    the workspace only: the skill's name is decided in the plan. Resume if `<ws>/log.md`
    exists; otherwise start it now. It is written even when the run stops here.
 2. Look for overlap before any research, by task and not only by name. Read every
@@ -101,6 +102,8 @@ is one of two kinds, and only the first is overlap:
 - **It only includes the area**: a broad description that would match almost any request in
   its field, or a few lines in a reference file. Continue, and record the neighbour and
   where the border runs in `log.md` and under Scope, Out in the plan.
+
+A hit that is both counts as the first kind.
 
 On a stop, write the comparison to `<ws>/overlap.md` and show it: the request against what
 exists, task by task with file and line, then the gaps. Offer the two ways on: extend what
@@ -155,7 +158,9 @@ finding in `research.md` yourself, before the interview:
 Send the findings that fail back to the scout once, naming the check that failed and
 nothing about what you expect to find. Move one that still fails under Unresolved yourself,
 with the reason, and never patch a finding from memory. Items under Unresolved never become
-facts in the plan or the skill.
+facts in the plan or the skill, unless a scout later gives one a Source and Quote that pass.
+An area the scout did not cover gets a new scout, before any eval is written: the evals
+follow the research, not the reverse.
 
 ## Stage 2: Interview
 
@@ -192,6 +197,10 @@ have each run graded by its own grader, write `baseline.md`, and apply the red g
 than 3 failing assertions, or failures in only one eval, means the evals cannot tell a
 skilled answer from an unskilled one: stop and take that to the user.
 
+Testers get no network unless the plan marks an eval as needing it. An agent that reads the
+docs for five minutes passes most answer evals with or without a skill, and then the gate
+measures patience. A skill is for the moment an agent answers without stopping to research.
+
 While the runs are out, create nothing under the target directory. Use the wait for rule 3.
 
 ## Stage 5: Build
@@ -206,8 +215,8 @@ Then write the skill by `references/repo-rules.md`:
 - Each `gap` in `baseline.md` gets content, in the form its failure type calls for. A
   `known` item gets none: such text only buries the rest.
 - Fill every `TODO(cskill)` and add the registrations `cskill-init.sh` printed.
-- Stage, format and run both gates ("The gates" in `references/repo-rules.md`) until both
-  exit 0.
+- Stage, format and run the gates ("The gates" in `references/repo-rules.md`) until every
+  command exits 0.
 
 ## Stage 6: Test round
 
@@ -254,27 +263,15 @@ and list every assumption in the report. What happens at the plan depends on the
 - It approves in advance, or says to carry the work through: set the Status to
   `approved: assumed` and continue.
 
-Two things are never assumed: building next to an overlapping plugin (stage 0) and changing
-an approved eval.
+Three things are never assumed: building next to an overlapping plugin (stage 0), changing
+an approved eval, and going on past a failed red gate. Only the last can be settled in
+advance, by a request that says it in words ("build it even if the baseline passes"): record
+that in `plan.md` as the user's override and continue.
 
 ## Final report
 
-A run that stops early uses the same fields and writes `not run` for the stages it did not
-reach.
-
-```text
-## cskill-create report: <name>
-Target:    <plugin plugins/<name>/ | local .claude/skills/<name>/>   branch cskill/<name>   pushed: no
-Upstream:  <tool> <version>, verified <date>
-Built:     SKILL.md <n> lines, <n> references, <n> scripts, <n> evals
-Baseline:  <passed>/<total> assertions without the skill; <n> gaps in <n> evals
-Rounds:    1 FIX (<n> items) -> 2 ACCEPT
-Result:    with skill <rate> vs without <rate>; time <a> vs <b>; tokens <a> vs <b>
-Checks:    cskill-check <result>; CI=true scripts/check.sh --all <result>; staged secret scan <result>
-Assumed:   <assumed answers, or none>
-Open:      <eval defects for the user, declined fix items, statements made stale elsewhere>
-Next:      optional look at <ws>/review.html; a new plugin ships with a MINOR release (release-guru)
-```
+Use the block under "The final report" in `references/repo-rules.md`, every field. A run
+that stops early writes `not run` for the stages it did not reach.
 
 ## Quick reference
 
@@ -283,7 +280,7 @@ Next:      optional look at <ws>/review.html; a new plugin ships with a MINOR re
 | `scripts/cskill-init.sh <name> --evals FILE [--local]` | Scaffold manifests, `openai.yaml` and `evals.json`; prints the registrations to add by hand |
 | `scripts/cskill-check.sh <name> [--local] [--approved FILE] [--final --verdict FILE]` | The conventions `scripts/check.sh` does not enforce, frozen evals, the memo, the judge's ACCEPT |
 | `agents/scout.md`, `agents/tester.md`, `agents/auditor.md`, `agents/judge.md` | Briefs the subagents read; your prompt carries paths and the request |
-| `references/repo-rules.md` | What each target must contain, the gates, the overrides, the memo |
+| `references/repo-rules.md` | What each target must contain, the gates, the overrides, the memo, the report |
 | `references/plan-template.md` | The plan the user approves, and how to write evals |
 | `references/round-protocol.md` | Baseline, test round, prompts, void runs, fix rounds, worktrees |
 
