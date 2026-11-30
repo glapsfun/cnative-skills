@@ -35,8 +35,9 @@ work goes in `.claude/skills/cskill-create-workspace/<slug>/` (gitignored), writ
    exists can be found by a baseline run, and a skill written before the baseline is written
    against guesses.
 3. **Every fact has a source in `research.md`, and you re-open that page yourself** before a
-   command, flag, default or version goes into the skill. Research agents here have stated
-   corrections their source did not support.
+   command, flag, default or version goes into the skill. For how the tool behaves, the
+   source at the release tag decides over the docs when it is public: the auditor checks
+   against the code, so a docs statement the code contradicts fails one round later.
 4. **You do not grade or accept your own work.** Graders grade and the judge rules. You may
    answer a FIX verdict item by item; you may not overrule it.
 5. **Approved evals are frozen**: each prompt, each `expected_output`, every approved
@@ -132,8 +133,10 @@ hits overlap, the comparison is the deliverable.
 - agents out: <runs that have not reported>
 
 ## Journal
-- <date time> stage 1 done: research.md written, <tool> <version>
+- <output of `date -u '+%F %H:%M'` when you write the line> stage 1 done: research.md written, <tool> <version>
 ```
+
+Take each journal time from `date` as you write the line, or leave it out.
 
 ## Stage 1: Scout
 
@@ -146,14 +149,24 @@ Repo root: <repo>    Workspace: <ws>
 Overlap notes: <what stage 0 found>
 ```
 
-Split a wide topic between two scouts by area and merge their files. Then check every
-finding in `research.md` yourself, before the interview:
+Wait for its completion notice, not with a polling loop ("Spawning testers" in
+`references/round-protocol.md`). Split a wide topic between two scouts by area and merge
+their files. Then check every finding in `research.md` yourself, in every section, Scope and
+Unresolved included, before the interview:
 
 - the Source opens: a full URL for a plugin target, pinned to the release tag for a file in
   the upstream repository; `path:line` or a command for a local target. A file name alone is
   not a source;
-- the Quote is on that page;
-- the Quote supports the finding.
+- the Quote is on that page and covers every fact in the item (a version and its date are
+  two facts);
+- a claim about behaviour cites the code at the tag where it is public, not only the docs;
+- a count names its set, and the set's size matches a listing you make yourself from where
+  the set is defined.
+
+Then list every file outside `<ws>/sources/` that is not Markdown or JSON
+(`find <ws> -type f -not -path '*/sources/*' -not -name '*.md' -not -name '*.json'`). A script
+that does the planned skill's job goes back to the scout, which moves each command inline and
+deletes it; run each inline command once yourself.
 
 Send the findings that fail back to the scout once, naming the check that failed and
 nothing about what you expect to find. Move one that still fails under Unresolved yourself,
@@ -197,9 +210,10 @@ have each run graded by its own grader, write `baseline.md`, and apply the red g
 than 3 failing assertions, or failures in only one eval, means the evals cannot tell a
 skilled answer from an unskilled one: stop and take that to the user.
 
-Testers get no network unless the plan marks an eval as needing it. An agent that reads the
-docs for five minutes passes most answer evals with or without a skill, and then the gate
-measures patience. A skill is for the moment an agent answers without stopping to research.
+Testers get no network unless the plan marks an eval as needing it: with it, an agent
+researches until it passes, and the gate measures patience. A skill is for the moment an
+agent answers without stopping to research. A with-skill tester may still run a script the
+skill bundles, even one that calls the network.
 
 While the runs are out, create nothing under the target directory. Use the wait for rule 3.
 
@@ -214,6 +228,9 @@ Then write the skill by `references/repo-rules.md`:
 
 - Each `gap` in `baseline.md` gets content, in the form its failure type calls for. A
   `known` item gets none: such text only buries the rest.
+- Examples come from upstream's docs, cited, or use placeholders: one built on an eval's
+  values passes that eval and helps nobody else. Before the gate, grep the skill (not its
+  `evals/`) for each concrete value in the eval prompts: name, path, key, pattern, duration.
 - Fill every `TODO(cskill)` and add the registrations `cskill-init.sh` printed.
 - Stage, format and run the gates ("The gates" in `references/repo-rules.md`) until every
   command exits 0.
@@ -230,7 +247,8 @@ aggregate. Briefs: `agents/tester.md`, `agents/auditor.md`. The auditor never se
 Save the gate output to `iteration-N/checks.txt`, then spawn the judge with `agents/judge.md`
 and paths only: no summary of yours, no defence of the skill.
 
-- `VERDICT: ACCEPT`: go to stage 8.
+- `VERDICT: ACCEPT`: go to stage 8, and change no skill file from here on: the commit is
+  the snapshot the judge accepted. Open audit items go into the report under Open.
 - `VERDICT: FIX`: handle each item as "A fix round" in `references/round-protocol.md` says,
   log it, pass the gates again, and run the next round.
 - **After round 3 without ACCEPT, stop.** No fourth round, no edited eval, no self-accept,

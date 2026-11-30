@@ -6,7 +6,7 @@ It says what the skill covers and how it will be proven. It is not an implementa
 - One file, `plan.md`, at most 150 lines, with table cells short enough to read. A plan the
   user has to skim is a gate nobody passed through.
 - No code, no file contents, no step-by-step task list. Those belong to the build stage.
-- Nothing is prototyped before approval.
+- Nothing is prototyped before approval, not even as a scratch script in the workspace.
 - The evals are part of the plan. Their full text lives in `evals.approved.json` beside it;
   the plan shows them in a table. The file is named for what approval freezes: until the
   plan's Status says approved, it is a draft like the plan.
@@ -67,8 +67,9 @@ Three to five. Each has at least three assertions that a grader can check from t
 
 ## Test plan
 Testers on both sides work without network access, so the test shows what the skill adds
-when an agent does not stop to research. Evals that cannot be done without it: <names, or
-none>.
+when an agent does not stop to research. A tester using the skill may still run a script
+the skill bundles, even one that calls the network. Evals that cannot be done without
+network access: <names, or none>.
 1. All evals run without the skill first. Fewer than three failing assertions, or failures
    in only one eval, means the evals are too easy or the skill is not needed: the run stops
    and asks you.

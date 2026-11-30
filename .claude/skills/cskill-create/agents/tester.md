@@ -30,8 +30,9 @@ ask something, decide, and write the question and your assumption into your answ
 **Network: no** means no research of your own, in either mode: no web search, and no
 fetching of documentation, release notes or source. The run measures what an agent delivers
 without stopping to research, because that is the moment a skill exists for. In with-skill
-mode you may still run whatever the skill itself tells you to run, including a bundled
-script that calls the network: that is the skill at work. Where you cannot answer without
+mode you may run a script the skill bundles, even one that calls the network: that is the
+skill at work. Fetching a page the skill only names or links is research of your own. Where
+you cannot answer without
 looking something up, say so in the answer and list it under Missing. **Network: yes** lifts
 this: the request cannot be done without it.
 

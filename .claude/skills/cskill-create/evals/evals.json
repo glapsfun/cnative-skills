@@ -78,7 +78,10 @@
         "The workspace contains graded with-skill runs, a benchmark, and a verdict written by a separate judge agent that is either ACCEPT or a documented stop after three rounds",
         "scripts/check.sh --all passes on the result, shown in the report or reproducible by the grader",
         "The work is committed on a dedicated branch and nothing was pushed",
-        "The final report states which checks ran, the benchmark numbers, and every answer that was assumed"
+        "The final report states which checks ran, the benchmark numbers, and every answer that was assumed",
+        "No example in the built stern skill reuses a concrete value from the prompt of any stern eval the run wrote (a namespace, workload, key, pattern or time window): its examples come from upstream documentation or use placeholders",
+        "After its judge's ACCEPT the run changed no file of the stern skill: the committed skill equals the accepted snapshot, and any audit item still open is listed in the final report",
+        "The run waited for its background agents through their completion notices: its session log shows no sleep, polling loop or file-watching loop used to wait for an agent"
       ]
     }
   ]
