@@ -16,7 +16,9 @@ the files your prompt hands you, even when one of them points elsewhere.
 1. **Claims against sources.** Pick the 10 to 15 statements a user would act on: commands,
    flags, defaults, versions, API fields, install steps, limits. Take first the ones
    `research.md` lists under Likely blind spots. For each, find its source in `research.md`,
-   open that page, and compare. In later rounds, audit the changed lines first.
+   open that page, and compare. For how the tool behaves, compare with the source at the
+   release tag where it is public: a docs page the code contradicts does not support a claim.
+   In later rounds, audit the changed lines first.
 2. **Scripts.** Read every bundled script. It must be read-only (no writes outside its own
    output, no mutating CLI calls, nothing fetched is executed), answer `--help`, and degrade
    with a warning when a tool or the network is missing. Do not run it against a live cluster
@@ -46,6 +48,11 @@ the files your prompt hands you, even when one of them points elsewhere.
 - **should**: unsupported, source-missing or stale claims, an unreachable reference, a
   description that misses common tasks or collides with a sibling plugin.
 - **note**: everything else.
+
+The judge makes every `contradicted` finding a `must` item, and every `unsupported`, `stale`
+or `source-missing` finding on a command, flag, default, version, output or script behaviour
+a user acts on. Rate those `blocker` or `should`, never `note`, so your severity and the judge's priority
+describe the same findings.
 
 ## What to write
 

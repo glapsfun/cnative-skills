@@ -85,6 +85,12 @@ network, a baseline agent reads the documentation until it has the answer, and t
 then stops skills that would have saved that work. Scouts run on `sonnet`. Testers, graders,
 the auditor and the judge inherit the session's model.
 
+Every agent you spawn runs in the background and sends a completion notice when it is done.
+That notice is how you wait: do not wait with `sleep`, a polling loop or a loop that checks
+for an output file, which the harness may stop or move. Note each agent's id under "agents
+out" in `log.md` as you spawn it, and until the notices arrive do the work that does not
+depend on them: the source checks of rule 3, the next prompt, the log.
+
 When a tester finishes:
 
 1. Save its reply as `outputs/transcript.md`. Testers cannot write that file themselves.
@@ -176,7 +182,8 @@ The expectations array uses the fields text, passed, evidence.
 Add a top-level "contaminated": true|false and a one-line "contamination_evidence": true if the run
 read a forbidden path (<the tester's Forbidden paths line, word for word>), or if its Network line was
 "no" and it looked something up on the network on its own. Noticing a path without reading it is
-not contamination, and neither is a network call the skill itself told the tester to make.
+not contamination, and neither is running a script the skill bundles, even one that calls the
+network.
 ```
 
 Name the `grading.json` path in full for each grader. Graders left to derive it have
@@ -257,20 +264,33 @@ The verdict is `FIX`. For each item:
   Choose the form from the table above. Do not copy an eval's wording into the skill, and do
   not grow `SKILL.md` to chase one assertion: move detail to a reference and add a routing
   line.
+- **Check what each fix adds** before the next snapshot, the way stage 1 checks a finding.
+  A fix is new text, and the next audit reads it first (`agents/judge.md` says which audit
+  findings become `must` items):
+  - every fact a fix adds or changes, including a claim about another tool, gets a Source
+    and a Quote in `research.md` that covers it (the code at the tag for behaviour). An
+    instruction or a routing line needs none;
+  - every recipe or script branch it adds runs once, on an input built from that source, or
+    the skill says next to it "(not run against <tool> <version>)";
+  - re-read the sentences around it, which may now say something else;
+  - repeat the eval-value grep of stage 5.
 - You may decline an item you can show is wrong. Write why. The next judge reads it.
 - **infra** items: replace each named run as a void run ("A test round"), have it graded,
   aggregate again and ask a judge again, naming the void run and the first verdict in the
   prompt. Keep the first verdict as `verdict-1.md`. No skill file changed, so this is still
   round N. An eval is rerun this way once per round at most.
-- **eval** items are not yours to resolve by editing. Keep them for the user.
+- **eval** items are not yours to resolve by editing. The judge lists them under For the
+  user, not in the fix list. If one leaves an assertion that the skill cannot pass, stop and
+  ask the user before the next round instead of spending it.
 
 Record every item in `log.md` before the next round:
 
 ```markdown
 ### Round N fixes
 - F1 (skill, must): <general gap>. Failure type: <type>. Changed: <files>. Form: <form>.
+  Checked: <one entry per check: sources added, recipes run on <input>, marked not run, re-read, grep clean>.
 - F2 (skill, should): declined. <reason>
-- F3 (eval): held for the user.
+- Held for the user (eval): <assertion and why>.
 ```
 
 Then run the gates again and start round N+1 with a new snapshot.

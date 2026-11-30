@@ -33,6 +33,7 @@ ACCEPT only when every row passes.
 | Gaps closed | At least 80% of `gap` assertions pass with the skill, and every eval that had a gap closes at least one |
 | Failures explained | Every failing with-skill assertion is classified below, and none is classed `skill`. A failure the skill caused blocks ACCEPT however many gaps closed |
 | Audit | `audit.md` has no blocker |
+| No must item | Your fix list would hold no item of priority `must`, from any source: the runs, the audit, or a text that mirrors an eval |
 | Clean runs | No grading is marked contaminated |
 | Follow-through (round 2 and 3) | Each `must` item of the previous verdict is fixed, or declined with a reason you accept |
 
@@ -43,7 +44,8 @@ ACCEPT only when every row passes.
   Missing, Skill files read) as much as in the grading.
 - **eval**: the assertion is wrong, ambiguous, or asks for something the approved scope
   excludes. You never fix these and never suggest weakening one as a way to pass: they go to
-  the user.
+  the user. An eval item takes no priority and does not go in the fix list: list it under For
+  the user. It never blocks ACCEPT through the No must item row.
 - **infra**: the run itself broke (tool refused, lost network, contamination). Ask for that
   run to be replaced. It is replaced in this round and a judge rules again on the result.
 
@@ -68,8 +70,15 @@ At most seven, most important first. Each one names:
 - the **general gap**: what any user of the skill would hit, not the wording of the eval;
 - **done when**: an observable state of the skill, not "the eval passes".
 
-Check the snapshot for text that mirrors an eval prompt or an assertion. A skill that teaches
-the test passes this round and fails its users, so that is a `must` item.
+Check the snapshot for text that mirrors an eval prompt or an assertion, or an example built
+on an eval's values. A skill that teaches the test passes this round and fails its users, so
+that is a `must` item.
+
+An audit finding is a `must` item, whatever severity the auditor gave it, when its verdict
+is `contradicted`, or `unsupported`, `stale` or `source-missing` on something a user acts on:
+a command, flag, default, version, output or a bundled script's behaviour. After ACCEPT nothing changes, so the
+skill would ship it. A finding about wording, missing coverage or style stays at the
+priority the evidence supports.
 
 ## What to write
 
@@ -94,7 +103,8 @@ Class is one of: closed gap, open gap, known, regression, eval defect, infra.
 | ID | Type | Priority | Evidence | General gap | Done when |
 | --- | --- | --- | --- | --- | --- |
 
-Type is skill, eval or infra. Priority is must or should.
+Type is skill or infra. Priority is must or should. Eval items have no type here: they go
+under For the user.
 
 ## Not blocking
 Regression guards, `should` items you would accept as they are, and anything worth knowing.

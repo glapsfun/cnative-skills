@@ -1,8 +1,11 @@
 # What a skill must contain in this repository
 
 Read this at the build stage, before you write the first file. `scripts/check.sh` enforces
-about half of it and silently skips any file that is not tracked. `cskill-check.sh` checks
-most of the rest and fails on untracked files. So stage first, then check.
+about half of it. Most of its stages take their file lists from `git ls-files` and silently
+skip a file that is not tracked: `fmt.sh`, `lint.sh`, the validators in `scripts/checks/`
+and `test.sh`. A few read the disk: `install-test.sh` checks the catalog directories and
+manifests, and `markdown-links.sh` checks each link target. `cskill-check.sh` checks most of
+the rest and fails on untracked files. So stage first, then check.
 
 ## Contents
 
@@ -122,7 +125,8 @@ shell fixture needs a `.txt` suffix.
 
 ## The gates
 
-Stage the files first: every repo check reads `git ls-files`. Use the block for your target,
+Stage the files first: most repo checks take their file lists from `git ls-files` (see the
+top of this file). Use the block for your target,
 and run it together with the last block as one command: a shell variable does not survive
 into the next call.
 
